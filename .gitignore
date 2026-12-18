@@ -19,4 +19,7 @@ SEALED_PREDICTIONS_*
 
 # Conversation transcripts: kept local (they can name people)
 cas-r1/sessions/*/data/conversation-*.jsonl
-cas-r1/sessions/*/data/last-senses.json
+cas-r1/sessions/*/data/last-senses*.json
+
+# Camera frames: kept local (they can show people)
+cas-r1/sessions/*/data/frames/

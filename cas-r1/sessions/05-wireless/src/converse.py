@@ -344,6 +344,8 @@ def main():
     ap.add_argument("--iface", default="eth10")
     ap.add_argument("--senses", action="store_true", help="give Cassian a read-only sensor readout each turn")
     ap.add_argument("--vision", action="store_true", help="--senses plus one head-camera frame each turn")
+    ap.add_argument("--save-frames", metavar="DIR",
+                    help="also save each frame exactly as sent to Cassian (local only; frames can show people)")
     ap.add_argument("--voice-model", default=VOICE_MODEL,
                     help="ElevenLabs model, e.g. eleven_turbo_v2_5 (faster)")
     args = ap.parse_args()
@@ -407,6 +409,13 @@ def main():
             if args.senses:
                 sens = read_senses(host, args.iface)
                 frame = grab_frame(host, args.iface) if args.vision else None
+                if frame is not None and args.save_frames:
+                    os.makedirs(args.save_frames, exist_ok=True)
+                    fp = os.path.join(args.save_frames,
+                                      "frame-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".jpg")
+                    with open(fp, "wb") as f:
+                        f.write(frame)
+                    print(f"  (frame saved: {fp})")
                 text = readout(sens, prev, last_play, vision=frame is not None)
                 if frame is not None:
                     text = text.replace("\n- Not available", "\n" + VISION_LINE + "\n- Not available")
